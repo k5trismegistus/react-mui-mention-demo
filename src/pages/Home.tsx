@@ -9,7 +9,7 @@ import {
   Chip,
   Stack,
 } from "@mui/material";
-import { MentionTextField } from "../components/MentionTextField";
+import { LexicalMentionTextField } from "../components/MentionTextField";
 import type { Suggestion, Mention } from "../components/MentionTextField";
 
 const Home: React.FC = () => {
@@ -88,20 +88,16 @@ const Home: React.FC = () => {
               color="text.secondary"
               sx={{ mb: 1, display: "block" }}
             >
-              候補数: {suggestions.length} | テキスト長: {text.length}
+              候補数: {suggestions.length}
             </Typography>
 
-            <MentionTextField
-              value={text}
+            <LexicalMentionTextField
               onChange={setText}
               triggerChar="@"
               onChangeTarget={handleChangeTarget}
               suggestions={suggestions}
               onMentionSelect={handleMentionSelect}
-              mentions={mentions}
               placeholder="メッセージを入力... (@でメンション)"
-              multiline
-              rows={4}
               fullWidth
               variant="outlined"
               label="メッセージ"
