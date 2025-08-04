@@ -1,142 +1,177 @@
+import React, { useState, useCallback } from "react";
 import {
   Typography,
   Paper,
-  Grid,
+  Box,
+  Container,
   Card,
   CardContent,
-  CardActions,
-  Button,
-  Box,
   Chip,
+  Stack,
 } from "@mui/material";
-import { Code, Speed, Security } from "@mui/icons-material";
+import { MentionTextField } from "../components/MentionTextField";
+import type { Suggestion, Mention } from "../components/MentionTextField";
 
 const Home: React.FC = () => {
-  const features = [
-    {
-      icon: <Code color="primary" />,
-      title: "Modern React",
-      description:
-        "Built with React 18, TypeScript, and latest best practices for robust development.",
-      tags: ["React 18", "TypeScript", "Hooks"],
-    },
-    {
-      icon: <Speed color="primary" />,
-      title: "Fast Build",
-      description:
-        "Powered by Vite for lightning-fast development and optimized production builds.",
-      tags: ["Vite", "HMR", "ESBuild"],
-    },
-    {
-      icon: <Security color="primary" />,
-      title: "Type Safe",
-      description:
-        "Full TypeScript support with strict type checking for better code quality.",
-      tags: ["TypeScript", "Type Safety", "IntelliSense"],
-    },
+  const [text, setText] = useState("");
+  const [mentions, setMentions] = useState<Mention[]>([]);
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+
+  // サンプルユーザーデータ
+  const users = [
+    { display: "田中太郎", value: "tanaka_taro" },
+    { display: "佐藤花子", value: "sato_hanako" },
+    { display: "鈴木一郎", value: "suzuki_ichiro" },
+    { display: "高橋美咲", value: "takahashi_misaki" },
+    { display: "渡辺健太", value: "watanabe_kenta" },
+    { display: "伊藤真理", value: "ito_mari" },
+    { display: "山田和明", value: "yamada_kazuaki" },
+    { display: "中村麻衣", value: "nakamura_mai" },
   ];
 
+  // メンション候補の検索
+  const handleChangeTarget = useCallback((query: string) => {
+    console.log("handleChangeTarget called with query:", query);
+    const filteredUsers = users.filter(
+      (user) =>
+        user.display.toLowerCase().includes(query.toLowerCase()) ||
+        user.value.toLowerCase().includes(query.toLowerCase())
+    );
+    console.log("Filtered users:", filteredUsers);
+    setSuggestions(filteredUsers);
+  }, []);
+
+  // メンション選択時の処理
+  const handleMentionSelect = useCallback((suggestion: Suggestion) => {
+    const newMention: Mention = {
+      id: `mention_${Date.now()}`,
+      display: suggestion.display,
+      value: suggestion.value,
+      startIndex: 0, // 実際の実装では正確な位置を計算
+      endIndex: 0,
+    };
+    setMentions((prev) => [...prev, newMention]);
+    console.log("メンション選択:", suggestion);
+  }, []);
+
   return (
-    <Box>
-      <Paper
-        sx={{
-          p: 4,
-          mb: 4,
-          background: "linear-gradient(45deg, #1976d2 30%, #42a5f5 90%)",
-          color: "white",
-        }}
-      >
-        <Typography variant="h2" component="h1" gutterBottom>
-          Welcome to MUI React Boilerplate
-        </Typography>
-        <Typography variant="h5" component="h2" sx={{ mb: 3 }}>
-          A modern React application with Material-UI, TypeScript, and Vite
-        </Typography>
-        <Button
-          variant="contained"
-          size="large"
+    <Container maxWidth="md">
+      <Box sx={{ py: 4 }}>
+        <Paper
           sx={{
-            backgroundColor: "white",
-            color: "primary.main",
-            "&:hover": {
-              backgroundColor: "rgba(255, 255, 255, 0.9)",
-            },
+            p: 4,
+            mb: 4,
+            background: "linear-gradient(45deg, #1976d2 30%, #42a5f5 90%)",
+            color: "white",
           }}
         >
-          Get Started
-        </Button>
-      </Paper>
+          <Typography variant="h3" component="h1" gutterBottom>
+            メンション機能デモ
+          </Typography>
+          <Typography variant="h6">
+            Slackのようなメンション機能を試してみてください
+          </Typography>
+        </Paper>
 
-      <Typography variant="h4" component="h2" gutterBottom sx={{ mb: 3 }}>
-        Features
-      </Typography>
+        <Card sx={{ mb: 4 }}>
+          <CardContent>
+            <Typography variant="h5" gutterBottom>
+              メッセージを入力
+            </Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+              @ を入力してユーザーをメンションしてみてください
+            </Typography>
 
-      <Grid container spacing={3}>
-        {features.map((feature, index) => (
-          <Grid key={index} size={{ xs: 12, md: 4 }}>
-            <Card
-              sx={{ height: "100%", display: "flex", flexDirection: "column" }}
+            {/* デバッグ情報 */}
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{ mb: 1, display: "block" }}
             >
-              <CardContent sx={{ flexGrow: 1 }}>
-                <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
-                  {feature.icon}
-                  <Typography variant="h6" component="h3" sx={{ ml: 1 }}>
-                    {feature.title}
-                  </Typography>
-                </Box>
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                  sx={{ mb: 2 }}
-                >
-                  {feature.description}
-                </Typography>
-                <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
-                  {feature.tags.map((tag) => (
-                    <Chip
-                      key={tag}
-                      label={tag}
-                      size="small"
-                      variant="outlined"
-                    />
-                  ))}
-                </Box>
-              </CardContent>
-              <CardActions>
-                <Button size="small">Learn More</Button>
-              </CardActions>
-            </Card>
-          </Grid>
-        ))}
-      </Grid>
+              候補数: {suggestions.length} | テキスト長: {text.length}
+            </Typography>
 
-      <Box sx={{ mt: 4, p: 3, backgroundColor: "grey.50", borderRadius: 2 }}>
-        <Typography variant="h6" gutterBottom>
-          Quick Start
-        </Typography>
-        <Typography variant="body1" sx={{ mb: 2 }}>
-          This boilerplate includes everything you need to start building a
-          modern React application:
-        </Typography>
-        <Box component="ul" sx={{ pl: 2 }}>
-          <Typography component="li" variant="body2">
-            React 18 with TypeScript
+            <MentionTextField
+              value={text}
+              onChange={setText}
+              triggerChar="@"
+              onChangeTarget={handleChangeTarget}
+              suggestions={suggestions}
+              onMentionSelect={handleMentionSelect}
+              mentions={mentions}
+              placeholder="メッセージを入力... (@でメンション)"
+              multiline
+              rows={4}
+              fullWidth
+              variant="outlined"
+              label="メッセージ"
+            />
+          </CardContent>
+        </Card>
+
+        <Card sx={{ mb: 4 }}>
+          <CardContent>
+            <Typography variant="h6" gutterBottom>
+              入力内容
+            </Typography>
+            <Paper
+              variant="outlined"
+              sx={{
+                p: 2,
+                minHeight: 60,
+                backgroundColor: "grey.50",
+                whiteSpace: "pre-wrap",
+                fontFamily: "monospace",
+              }}
+            >
+              {text || "（まだ入力されていません）"}
+            </Paper>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent>
+            <Typography variant="h6" gutterBottom>
+              選択されたメンション
+            </Typography>
+            {mentions.length > 0 ? (
+              <Stack direction="row" spacing={1} flexWrap="wrap">
+                {mentions.map((mention) => (
+                  <Chip
+                    key={mention.id}
+                    label={`@${mention.display}`}
+                    color="primary"
+                    variant="outlined"
+                    size="small"
+                  />
+                ))}
+              </Stack>
+            ) : (
+              <Typography color="text.secondary">
+                まだメンションが選択されていません
+              </Typography>
+            )}
+          </CardContent>
+        </Card>
+
+        <Paper sx={{ p: 3, mt: 4, backgroundColor: "grey.50" }}>
+          <Typography variant="h6" gutterBottom>
+            使い方
           </Typography>
-          <Typography component="li" variant="body2">
-            Material-UI v5 with custom theme
+          <Typography component="div" variant="body2">
+            <ul>
+              <li>
+                テキストボックスで @ を入力すると、ユーザー候補が表示されます
+              </li>
+              <li>矢印キーで候補を選択、Enterキーで確定できます</li>
+              <li>候補をクリックして選択することもできます</li>
+              <li>メンションされた部分は特別なスタイルで表示されます</li>
+              <li>バックスペースでメンションを丸ごと削除できます</li>
+            </ul>
           </Typography>
-          <Typography component="li" variant="body2">
-            React Router for navigation
-          </Typography>
-          <Typography component="li" variant="body2">
-            Vite for fast development
-          </Typography>
-          <Typography component="li" variant="body2">
-            ESLint for code quality
-          </Typography>
-        </Box>
+        </Paper>
       </Box>
-    </Box>
+    </Container>
   );
 };
 
