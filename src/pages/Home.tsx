@@ -43,6 +43,11 @@ const Home: React.FC = () => {
     setMentions((prev) => [...prev, mention]);
   };
 
+  const handleMentionDeleteFromEditor = (mention: Mention) => {
+    // エディタからメンションが削除されたときに、リストからも削除
+    setMentions((prev) => prev.filter(m => m.value !== mention.value));
+  };
+
   const features = [
     {
       icon: <Code color="primary" />,
@@ -112,6 +117,7 @@ const Home: React.FC = () => {
           onChangeTarget={handleChangeTarget}
           suggestions={suggestions}
           onMentionSelect={handleMentionSelect}
+          onMentionDelete={handleMentionDeleteFromEditor}
           placeholder="@を入力してユーザーをメンションしてください..."
           value={textValue}
           onChange={setTextValue}

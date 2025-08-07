@@ -121,6 +121,7 @@ export interface MentionTextFieldHandle {
   focus: () => void;
   blur: () => void;
   getEditor: () => Editor | null;
+  deleteMention: (mentionId: string) => void;
 }
 
 const MentionTextField = forwardRef<
@@ -133,6 +134,7 @@ const MentionTextField = forwardRef<
       onChangeTarget,
       suggestions = [],
       onMentionSelect,
+      onMentionDelete,
       placeholder = "メンションを入力してください...",
       value = "",
       onChange,
@@ -147,6 +149,7 @@ const MentionTextField = forwardRef<
   ) => {
     const theme = useTheme();
     const [isFocused, setIsFocused] = useState(false);
+    const [currentMentions, setCurrentMentions] = useState<Set<string>>(new Set());
 
     const editor = useEditor({
       extensions: [
@@ -266,6 +269,9 @@ const MentionTextField = forwardRef<
                 ])
                 .run();
 
+              // 新しいメンションをトラッキングに追加
+              setCurrentMentions(prev => new Set(prev).add(props.id));
+
               // メンション選択のコールバックを呼び出し
               if (onMentionSelect) {
                 onMentionSelect({
@@ -305,6 +311,35 @@ const MentionTextField = forwardRef<
         if (onChange) {
           onChange(text);
         }
+        
+        // エディタ内の現在のメンションを取得
+        const newMentions = new Set<string>();
+        const { doc } = editor.state;
+        
+        doc.descendants((node) => {
+          if (node.type.name === 'mention') {
+            newMentions.add(node.attrs.id);
+          }
+          return true;
+        });
+        
+        // 削除されたメンションを検知
+        if (onMentionDelete) {
+          currentMentions.forEach((mentionId) => {
+            if (!newMentions.has(mentionId)) {
+              // このメンションが削除された
+              // メンション情報を再構成してコールバックを呼ぶ
+              onMentionDelete({
+                id: mentionId,
+                display: '', // 削除されたので表示名は不明
+                value: mentionId,
+              });
+            }
+          });
+        }
+        
+        // 現在のメンション状態を更新
+        setCurrentMentions(newMentions);
       },
       onFocus: () => setIsFocused(true),
       onBlur: () => setIsFocused(false),
@@ -326,6 +361,36 @@ const MentionTextField = forwardRef<
       focus: () => editor?.commands.focus(),
       blur: () => editor?.commands.blur(),
       getEditor: () => editor,
+      deleteMention: (mentionId: string) => {
+        if (!editor) return;
+        
+        // エディタの内容からメンションノードを削除
+        const { state } = editor;
+        const { doc } = state;
+        let tr = state.tr;
+        
+        doc.descendants((node, pos) => {
+          if (node.type.name === 'mention' && node.attrs.id === mentionId) {
+            // メンション全体を削除
+            tr = tr.delete(pos, pos + node.nodeSize);
+            
+            // コールバックを呼び出し
+            if (onMentionDelete) {
+              onMentionDelete({
+                id: node.attrs.id,
+                display: node.attrs.label,
+                value: node.attrs.id,
+              });
+            }
+            return false; // 最初のマッチのみ削除
+          }
+          return true;
+        });
+        
+        if (tr.docChanged) {
+          editor.view.dispatch(tr);
+        }
+      },
     }));
 
     const borderColor = error

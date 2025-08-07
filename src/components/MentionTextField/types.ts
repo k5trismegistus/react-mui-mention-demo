@@ -14,6 +14,7 @@ export interface MentionTextFieldProps {
   onChangeTarget?: (query: string) => void;
   suggestions?: Suggestion[];
   onMentionSelect?: (mention: Mention) => void;
+  onMentionDelete?: (mention: Mention) => void;
   mentions?: Mention[];
   placeholder?: string;
   value?: string;
