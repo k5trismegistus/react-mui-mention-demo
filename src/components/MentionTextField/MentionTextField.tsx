@@ -181,6 +181,7 @@ const MentionTextField = forwardRef<
                 item.display.toLowerCase().includes(query.toLowerCase())
               );
             },
+            allowedPrefixes: null, // すべてのプレフィックスを許可
             render: () => {
               let component: ReactRenderer;
               let popup: any;
@@ -280,6 +281,25 @@ const MentionTextField = forwardRef<
                   value: props.id,
                 });
               }
+
+              // カーソルをメンション直後に配置（スペースの後）
+              setTimeout(() => {
+                const { state } = editor;
+                const { doc } = state;
+                let mentionPos = -1;
+                
+                doc.descendants((node, pos) => {
+                  if (node.type.name === 'mention' && node.attrs.id === props.id) {
+                    mentionPos = pos + node.nodeSize;
+                    return false;
+                  }
+                  return true;
+                });
+                
+                if (mentionPos > -1) {
+                  editor.commands.setTextSelection(mentionPos);
+                }
+              }, 0);
             },
           },
         }),
