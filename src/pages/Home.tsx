@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Typography,
   Paper,
@@ -8,10 +9,40 @@ import {
   Button,
   Box,
   Chip,
+  Container,
+  Stack,
 } from "@mui/material";
 import { Code, Speed, Security } from "@mui/icons-material";
+import { MentionTextField } from "../components/MentionTextField";
+import type { Suggestion, Mention } from "../components/MentionTextField";
 
 const Home: React.FC = () => {
+  // サンプルユーザーデータ
+  const sampleUsers: Suggestion[] = [
+    { display: "田中太郎", value: "user-1" },
+    { display: "山田花子", value: "user-2" },
+    { display: "佐藤次郎", value: "user-3" },
+    { display: "鈴木美咲", value: "user-4" },
+    { display: "高橋健太", value: "user-5" },
+    { display: "渡辺さくら", value: "user-6" },
+  ];
+
+  const [suggestions, setSuggestions] = useState<Suggestion[]>(sampleUsers);
+  const [mentions, setMentions] = useState<Mention[]>([]);
+  const [textValue, setTextValue] = useState("");
+
+  const handleChangeTarget = (query: string) => {
+    // クエリに基づいてサジェストを絞り込み
+    const filtered = sampleUsers.filter((user) =>
+      user.display.toLowerCase().includes(query.toLowerCase())
+    );
+    setSuggestions(filtered);
+  };
+
+  const handleMentionSelect = (mention: Mention) => {
+    setMentions((prev) => [...prev, mention]);
+  };
+
   const features = [
     {
       icon: <Code color="primary" />,
@@ -37,7 +68,7 @@ const Home: React.FC = () => {
   ];
 
   return (
-    <Box>
+    <Container maxWidth="lg">
       <Paper
         sx={{
           p: 4,
@@ -47,10 +78,10 @@ const Home: React.FC = () => {
         }}
       >
         <Typography variant="h2" component="h1" gutterBottom>
-          Welcome to MUI React Boilerplate
+          MUI Mention TextField Demo
         </Typography>
         <Typography variant="h5" component="h2" sx={{ mb: 3 }}>
-          A modern React application with Material-UI, TypeScript, and Vite
+          Slackのようなメンション機能付きテキストフィールド
         </Typography>
         <Button
           variant="contained"
@@ -63,8 +94,71 @@ const Home: React.FC = () => {
             },
           }}
         >
-          Get Started
+          Try It Below
         </Button>
+      </Paper>
+
+      {/* メンションコンポーネントデモ */}
+      <Paper sx={{ p: 4, mb: 4 }}>
+        <Typography variant="h4" component="h2" gutterBottom>
+          メンションテキストフィールド
+        </Typography>
+        <Typography variant="body1" sx={{ mb: 3 }}>
+          「@」を入力してユーザーをメンションしてみてください。
+        </Typography>
+
+        <MentionTextField
+          triggerChar="@"
+          onChangeTarget={handleChangeTarget}
+          suggestions={suggestions}
+          onMentionSelect={handleMentionSelect}
+          placeholder="@を入力してユーザーをメンションしてください..."
+          value={textValue}
+          onChange={setTextValue}
+          label="メッセージ"
+          minRows={3}
+          maxRows={8}
+        />
+
+        {/* デバッグ情報 */}
+        <Stack spacing={2} sx={{ mt: 3 }}>
+          <Box>
+            <Typography variant="h6" gutterBottom>
+              入力テキスト:
+            </Typography>
+            <Paper sx={{ p: 2, backgroundColor: "grey.50" }}>
+              <Typography
+                variant="body2"
+                component="pre"
+                sx={{ whiteSpace: "pre-wrap" }}
+              >
+                {textValue || "(まだテキストが入力されていません)"}
+              </Typography>
+            </Paper>
+          </Box>
+
+          <Box>
+            <Typography variant="h6" gutterBottom>
+              選択されたメンション:
+            </Typography>
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+              {mentions.length > 0 ? (
+                mentions.map((mention, index) => (
+                  <Chip
+                    key={`${mention.value}-${index}`}
+                    label={`@${mention.display}`}
+                    color="primary"
+                    variant="filled"
+                  />
+                ))
+              ) : (
+                <Typography variant="body2" color="text.secondary">
+                  まだメンションが選択されていません
+                </Typography>
+              )}
+            </Box>
+          </Box>
+        </Stack>
       </Paper>
 
       <Typography variant="h4" component="h2" gutterBottom sx={{ mb: 3 }}>
@@ -112,31 +206,33 @@ const Home: React.FC = () => {
 
       <Box sx={{ mt: 4, p: 3, backgroundColor: "grey.50", borderRadius: 2 }}>
         <Typography variant="h6" gutterBottom>
-          Quick Start
+          メンション機能の特徴
         </Typography>
         <Typography variant="body1" sx={{ mb: 2 }}>
-          This boilerplate includes everything you need to start building a
-          modern React application:
+          このMentionTextFieldコンポーネントには以下の機能が含まれています:
         </Typography>
         <Box component="ul" sx={{ pl: 2 }}>
           <Typography component="li" variant="body2">
-            React 18 with TypeScript
+            @ トリガーでユーザーサジェスト表示
           </Typography>
           <Typography component="li" variant="body2">
-            Material-UI v5 with custom theme
+            矢印キーとEnterキーでの選択操作
           </Typography>
           <Typography component="li" variant="body2">
-            React Router for navigation
+            メンション部分の一体削除
           </Typography>
           <Typography component="li" variant="body2">
-            Vite for fast development
+            複数行対応と自動高さ調整
           </Typography>
           <Typography component="li" variant="body2">
-            ESLint for code quality
+            日本語IME対応
+          </Typography>
+          <Typography component="li" variant="body2">
+            Material-UIテーマとの統合
           </Typography>
         </Box>
       </Box>
-    </Box>
+    </Container>
   );
 };
 
